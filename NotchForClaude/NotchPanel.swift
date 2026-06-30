@@ -6,7 +6,7 @@ import SwiftUI
 final class NotchPanel: NSPanel {
     init(state: ClaudeState) {
         super.init(
-            contentRect: NSRect(x: 0, y: 0, width: 220, height: 40),
+            contentRect: NSRect(x: 0, y: 0, width: 540, height: 160),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -93,8 +93,10 @@ final class NotchPanel: NSPanel {
         guard size.width > 0, size.height > 0,
               let screen = Self.notchScreen ?? NSScreen.main else { return }
         let full = screen.frame
-        // Centrar sobre el pill (notch real + bleed derecho), no sobre el centro de pantalla.
-        let x = (Self.pillMetrics?.centerX ?? full.midX) - size.width / 2
+        // El panel tiene ancho fijo; se centra en el centro REAL del notch (no asume pantalla
+        // centrada). La isla crece izq+der por igual dentro del panel.
+        let centerX = Self.notchMetrics?.centerX ?? full.midX
+        let x = centerX - size.width / 2
         // Con notch: pegado al borde superior, el cuerpo negro se funde con el notch
         // (la vista reserva `topInset` para bajar el contenido bajo el notch).
         // Sin notch: justo bajo la menu bar.

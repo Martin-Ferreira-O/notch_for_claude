@@ -31,6 +31,38 @@ final class ClaudeWatcherTests: XCTestCase {
         XCTAssertEqual(Transcript.parse(withTail)?.model, "claude-opus-4-8")
     }
 
+    func testTranscriptParsesBranchCwdAndText() {
+        let line = #"{"type":"assistant","timestamp":"2026-06-30T01:28:00.000Z","gitBranch":"notch-app","cwd":"/Users/martin/Development/notch_for_claude","message":{"model":"claude-opus-4-8","usage":{"input_tokens":1,"cache_creation_input_tokens":0,"cache_read_input_tokens":0},"content":[{"type":"text","text":"Listo, el fix está vivo."}]}}"#
+        let p = Transcript.parse(line)
+        XCTAssertEqual(p?.gitBranch, "notch-app")
+        XCTAssertEqual(p?.cwd, "/Users/martin/Development/notch_for_claude")
+        XCTAssertEqual(p?.lastText, "Listo, el fix está vivo.")
+    }
+
+    func testTokensOnDaySumsInputOutputForDay() {
+        let text = """
+        {"type":"assistant","timestamp":"2026-06-30T10:00:00.000Z","message":{"model":"m","usage":{"input_tokens":100,"output_tokens":50,"cache_read_input_tokens":9999}}}
+        {"type":"assistant","timestamp":"2026-06-29T10:00:00.000Z","message":{"model":"m","usage":{"input_tokens":1,"output_tokens":1}}}
+        {"type":"user","timestamp":"2026-06-30T11:00:00.000Z","message":{"role":"user"}}
+        {"type":"assistant","timestamp":"2026-06-30T12:00:00.000Z","message":{"model":"m","usage":{"input_tokens":10,"output_tokens":5}}}
+        """
+        // día 30: (100+50)+(10+5)=165; ignora el cache y el día 29.
+        XCTAssertEqual(Transcript.tokensOnDay(text, dayPrefix: "2026-06-30"), 165)
+    }
+
+    func testModelDisplay() {
+        XCTAssertEqual(modelDisplay("claude-opus-4-8"), "Opus 4.8")
+        XCTAssertEqual(modelDisplay("claude-sonnet-4-6"), "Sonnet 4.6")
+        XCTAssertEqual(modelDisplay("claude-haiku-4-5-20251001"), "Haiku 4.5")
+    }
+
+    func testFormatAgo() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        XCTAssertEqual(formatAgo(now.addingTimeInterval(-43 * 60), now: now), "43m ago")
+        XCTAssertEqual(formatAgo(now.addingTimeInterval(-2 * 3600), now: now), "2h ago")
+        XCTAssertEqual(formatAgo(now.addingTimeInterval(-30), now: now), "now")
+    }
+
     func testTranscriptParsesWholeSecondTimestamp() {
         // Timestamp sin fracción de segundo: runtime no debe quedarse en 0.
         let line = #"{"type":"assistant","timestamp":"2026-06-30T01:28:00Z","message":{"model":"claude-opus-4-8","usage":{"input_tokens":1,"cache_creation_input_tokens":0,"cache_read_input_tokens":0}}}"#
@@ -84,6 +116,7 @@ final class ClaudeWatcherTests: XCTestCase {
     func testRuntimeFormat() {
         XCTAssertEqual(formatRuntime(372), "6:12")     // m:ss
         XCTAssertEqual(formatRuntime(3_725), "1:02")   // h:mm
-        XCTAssertEqual(formatTokens(156_547), "156.5k")  // 1A: una decimal
+        XCTAssertEqual(formatTokens(156_547), "157k")     // k sin decimal
+        XCTAssertEqual(formatTokens(1_838_600), "1.8M")  // millones con una decimal
     }
 }

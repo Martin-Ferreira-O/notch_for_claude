@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import Darwin   // kill(pid, 0) para detectar sesiones CLI vivas
 
 // MARK: - Parsing puro (aislado y testeable; el formato del transcript es interno/no documentado)
 
@@ -8,6 +9,9 @@ enum Transcript {
         let model: String
         let contextUsed: Int
         let startTime: Date?
+        let gitBranch: String?
+        let cwd: String?
+        let lastText: String?
     }
 
     private static let isoFrac: ISO8601DateFormatter = {
@@ -45,9 +49,20 @@ enum Transcript {
             let used = int(usage["input_tokens"])
                 + int(usage["cache_creation_input_tokens"])
                 + int(usage["cache_read_input_tokens"])
-            return Parsed(model: model, contextUsed: used, startTime: start)
+            return Parsed(model: model, contextUsed: used, startTime: start,
+                          gitBranch: obj["gitBranch"] as? String,
+                          cwd: obj["cwd"] as? String,
+                          lastText: messageText(from: msg["content"]))
         }
         return nil
+    }
+
+    /// Texto plano del último mensaje del asistente (concatena los bloques `type=="text"`).
+    private static func messageText(from content: Any?) -> String? {
+        guard let blocks = content as? [[String: Any]] else { return nil }
+        let parts = blocks.compactMap { ($0["type"] as? String) == "text" ? $0["text"] as? String : nil }
+        let joined = parts.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+        return joined.isEmpty ? nil : joined
     }
 
     private static func object(_ line: Substring) -> [String: Any]? {
@@ -56,6 +71,21 @@ enum Transcript {
     }
 
     private static func int(_ v: Any?) -> Int { (v as? Int) ?? 0 }
+
+    /// Suma input+output de las líneas `assistant` cuyo timestamp empieza con `dayPrefix` (ej "2026-06-30").
+    /// ponytail: input+output sin cache, para acercarse al "today" que muestra Claude Code; calibrar el knob.
+    static func tokensOnDay(_ text: String, dayPrefix: String) -> Int {
+        var sum = 0
+        for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
+            guard let obj = object(line),
+                  obj["type"] as? String == "assistant",
+                  let ts = obj["timestamp"] as? String, ts.hasPrefix(dayPrefix),
+                  let msg = obj["message"] as? [String: Any],
+                  let usage = msg["usage"] as? [String: Any] else { continue }
+            sum += int(usage["input_tokens"]) + int(usage["output_tokens"])
+        }
+        return sum
+    }
 }
 
 enum Tasks {
@@ -98,10 +128,16 @@ final class ClaudeWatcher {
     private var currentSessionId: String?
     private var lastTranscript: (URL, Date)?
     private var lastTasks: (URL, Date)?
+    private var pollCount = 0
 
-    /// Sin escrituras al transcript por más de esto = sesión inactiva → notch se vacía.
-    /// ponytail: 5 min; subir/bajar si molesta.
-    private let idleThreshold: TimeInterval = 300
+    /// Día actual en UTC (los timestamps del transcript son UTC/Z) para sumar "tokens hoy".
+    private static let dayFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
 
     init(state: ClaudeState) {
         self.state = state
@@ -119,26 +155,29 @@ final class ClaudeWatcher {
     }
 
     func poll() {
-        guard let sessionId = pollHeader() else { return }  // nil = sin sesión activa (ya se vació)
-        pollTasks(sessionId: sessionId)
+        pollCount += 1
+        let sessionId = pollHeader()
+        state.openSessions = countOpenSessions()
+        // ponytail: tokens-hoy cada ~30 ticks (30s), no cada segundo; escanea sólo transcripts recientes.
+        if pollCount % 30 == 1 { state.tokensToday = computeTokensToday(now: Date()) }
+        if let sessionId { pollTasks(sessionId: sessionId) }
     }
 
     /// Resuelve la sesión activa (transcript más nuevo entre proyectos, sin subagentes),
     /// puebla header y devuelve su sessionId. Devuelve nil si no hay sesión o está inactiva.
     private func pollHeader() -> String? {
         let projects = home.appendingPathComponent("projects")
-        // Excluye `…/subagents/agent-*.jsonl`: si no, el notch parpadea al transcript del subagente.
+        // Excluye `…/subagents/agent-*.jsonl`: si no, la tarjeta parpadea al transcript del subagente.
         guard let (url, mtime) = newestFile(under: projects, ext: "jsonl",
-                                            accept: { !$0.path.contains("/subagents/") }) else { return nil }
-        let now = Date()
-
-        // Sin escrituras hace rato → sesión inactiva: vaciar y no mostrar tareas.
-        if now.timeIntervalSince(mtime) > idleThreshold {
+                                            accept: { !$0.path.contains("/subagents/") }) else {
             clearSession()
             currentSessionId = nil
             return nil
         }
+        let now = Date()
 
+        // ponytail: barra SIEMPRE visible → NO se vacía por inactividad; la última sesión queda
+        // mostrada en IDLE (con su "hace X"). Sólo se limpia si no hay ningún transcript (guard de arriba).
         let sessionId = url.deletingPathExtension().lastPathComponent
         if sessionId != currentSessionId {
             // Cambió la sesión: limpiar números/tareas viejos antes de que llegue su primera
@@ -158,11 +197,15 @@ final class ClaudeWatcher {
                 state.contextUsed = parsed.contextUsed
                 state.contextWindow = contextWindow(for: parsed.model)
                 state.tokensLeft = max(0, state.contextWindow - parsed.contextUsed)
+                state.branch = parsed.gitBranch ?? ""
+                state.project = parsed.cwd.map { URL(fileURLWithPath: $0).lastPathComponent } ?? "—"
+                state.lastMessage = parsed.lastText ?? ""
                 startTime = parsed.startTime
             }
         }
 
         if let start = startTime { state.runtime = now.timeIntervalSince(start) }
+        state.lastActivity = mtime
         state.activity = now.timeIntervalSince(mtime) < 3 ? .running : .idle
         return sessionId
     }
@@ -204,10 +247,49 @@ final class ClaudeWatcher {
         state.contextWindow = 200_000
         state.tokensLeft = 200_000
         state.runtime = 0
+        state.branch = ""
+        state.project = "—"
+        state.lastMessage = ""
+        state.lastActivity = nil
         startTime = nil
         if !state.tasks.isEmpty {
             withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { state.tasks = [] }
         }
+    }
+
+    /// Nº de sesiones CLI vivas = archivos `~/.claude/sessions/<pid>.json` con su proceso aún vivo.
+    private func countOpenSessions() -> Int {
+        let dir = home.appendingPathComponent("sessions")
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: dir, includingPropertiesForKeys: nil)) ?? []
+        return files.filter { $0.pathExtension == "json" && pidAlive($0) }.count
+    }
+
+    /// El archivo se llama `<pid>.json`; `kill(pid, 0) == 0` ⇒ el proceso sigue vivo (descarta stale).
+    private func pidAlive(_ sessionFile: URL) -> Bool {
+        guard let pid = Int32(sessionFile.deletingPathExtension().lastPathComponent) else { return true }
+        return kill(pid, 0) == 0
+    }
+
+    /// Suma "tokens hoy" sobre los transcripts modificados recientemente (poda los históricos).
+    private func computeTokensToday(now: Date) -> Int {
+        let projects = home.appendingPathComponent("projects")
+        let today = Self.dayFormatter.string(from: now)
+        let fm = FileManager.default
+        guard let en = fm.enumerator(at: projects,
+            includingPropertiesForKeys: [.contentModificationDateKey],
+            options: [.skipsHiddenFiles]) else { return 0 }
+        var sum = 0
+        for case let url as URL in en where url.pathExtension == "jsonl" {
+            let m = (try? url.resourceValues(forKeys: [.contentModificationDateKey])
+                .contentModificationDate) ?? .distantPast
+            // ponytail: poda por mtime (~36h cubre el desfase UTC/local); el filtro real es por timestamp.
+            guard now.timeIntervalSince(m) < 36 * 3600 else { continue }
+            if let text = try? String(contentsOf: url, encoding: .utf8) {
+                sum += Transcript.tokensOnDay(text, dayPrefix: today)
+            }
+        }
+        return sum
     }
 
     /// Dir de tareas existente para `sessionId` (formato nuevo `session-xxxx`, fallback uuid completo).

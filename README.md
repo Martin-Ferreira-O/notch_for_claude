@@ -13,7 +13,10 @@ sin tocar tu configuración, sólo lectura**.
 ## Captura
 
 <p align="center">
-  <img src="assets/screenshot.png" alt="Notch for Claude en acción" width="640">
+  <img src="assets/image.png" alt="Notch for Claude en acción" width="640">
+
+  
+  <img src="assets/image2.png" alt="Notch for Claude en acción" width="640">
 </p>
 
 ## Características
