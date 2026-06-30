@@ -1,0 +1,405 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		073752CF45B6944CE743F357 /* NotchPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A49ECC7260162D65C0582BA7 /* NotchPanel.swift */; };
+		668A26635D56D65DC1F255AD /* NotchForClaudeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16BCCC0885123CBEC00F2C83 /* NotchForClaudeApp.swift */; };
+		D6FE694A03DC506DC447EA75 /* NotchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B57B0245D5C2423FD9E46E /* NotchView.swift */; };
+		EF1977752DD7434CA495908D /* ClaudeWatcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEB58546094910EB12B4E879 /* ClaudeWatcherTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		294D526C3E89EA2CB2845107 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4B4A81F4F3E9B595E45A2843 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C98733502C45FE032649C961;
+			remoteInfo = NotchForClaude;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		02B57B0245D5C2423FD9E46E /* NotchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchView.swift; sourceTree = "<group>"; };
+		16BCCC0885123CBEC00F2C83 /* NotchForClaudeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchForClaudeApp.swift; sourceTree = "<group>"; };
+		396AF86AAFA2634376AC66F0 /* NotchForClaudeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NotchForClaudeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		43760595054A2656F1280884 /* NotchForClaude.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NotchForClaude.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A49ECC7260162D65C0582BA7 /* NotchPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchPanel.swift; sourceTree = "<group>"; };
+		B425C891CDA121856BE44B58 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		FEB58546094910EB12B4E879 /* ClaudeWatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeWatcherTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		079C4CEF23197216B4B6384D = {
+			isa = PBXGroup;
+			children = (
+				ADDE8254171D317224D43D6A /* NotchForClaude */,
+				5D1A8A60AC3A1C719E4F632D /* NotchForClaudeTests */,
+				E96462893C22CCD0036D8F1C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5D1A8A60AC3A1C719E4F632D /* NotchForClaudeTests */ = {
+			isa = PBXGroup;
+			children = (
+				FEB58546094910EB12B4E879 /* ClaudeWatcherTests.swift */,
+			);
+			path = NotchForClaudeTests;
+			sourceTree = "<group>";
+		};
+		ADDE8254171D317224D43D6A /* NotchForClaude */ = {
+			isa = PBXGroup;
+			children = (
+				B425C891CDA121856BE44B58 /* Info.plist */,
+				16BCCC0885123CBEC00F2C83 /* NotchForClaudeApp.swift */,
+				A49ECC7260162D65C0582BA7 /* NotchPanel.swift */,
+				02B57B0245D5C2423FD9E46E /* NotchView.swift */,
+			);
+			path = NotchForClaude;
+			sourceTree = "<group>";
+		};
+		E96462893C22CCD0036D8F1C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				43760595054A2656F1280884 /* NotchForClaude.app */,
+				396AF86AAFA2634376AC66F0 /* NotchForClaudeTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4F03BFE4043DA629DBA89556 /* NotchForClaudeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7D1419E4520BCA40557C05D3 /* Build configuration list for PBXNativeTarget "NotchForClaudeTests" */;
+			buildPhases = (
+				EA5AAD3B5AC858313940C007 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				241C007EFAF0953F34B27FF9 /* PBXTargetDependency */,
+			);
+			name = NotchForClaudeTests;
+			packageProductDependencies = (
+			);
+			productName = NotchForClaudeTests;
+			productReference = 396AF86AAFA2634376AC66F0 /* NotchForClaudeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		C98733502C45FE032649C961 /* NotchForClaude */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FD5C7C73F60F9F0884AC5C0E /* Build configuration list for PBXNativeTarget "NotchForClaude" */;
+			buildPhases = (
+				D39E3FF465CAB4F9B7CE7A39 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NotchForClaude;
+			packageProductDependencies = (
+			);
+			productName = NotchForClaude;
+			productReference = 43760595054A2656F1280884 /* NotchForClaude.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4B4A81F4F3E9B595E45A2843 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = CD5175B97B3BA49D71609CDB /* Build configuration list for PBXProject "NotchForClaude" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 079C4CEF23197216B4B6384D;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E96462893C22CCD0036D8F1C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C98733502C45FE032649C961 /* NotchForClaude */,
+				4F03BFE4043DA629DBA89556 /* NotchForClaudeTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D39E3FF465CAB4F9B7CE7A39 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				668A26635D56D65DC1F255AD /* NotchForClaudeApp.swift in Sources */,
+				073752CF45B6944CE743F357 /* NotchPanel.swift in Sources */,
+				D6FE694A03DC506DC447EA75 /* NotchView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EA5AAD3B5AC858313940C007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EF1977752DD7434CA495908D /* ClaudeWatcherTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		241C007EFAF0953F34B27FF9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C98733502C45FE032649C961 /* NotchForClaude */;
+			targetProxy = 294D526C3E89EA2CB2845107 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3BA58BDAD09C2A099997CBAE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.notchforclaude.tests;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NotchForClaude.app/Contents/MacOS/NotchForClaude";
+			};
+			name = Release;
+		};
+		4732D373ABABEC339996DF6A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.notchforclaude.tests;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NotchForClaude.app/Contents/MacOS/NotchForClaude";
+			};
+			name = Debug;
+		};
+		5FCE13F528A64BEFEE2733DB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = NotchForClaude/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.notchforclaude.app;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		9A28F5EC6DF47EE163B7E229 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = NotchForClaude/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.notchforclaude.app;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		B8E99ED711B45EA93C4598F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		BF06842C763964C02F12E284 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7D1419E4520BCA40557C05D3 /* Build configuration list for PBXNativeTarget "NotchForClaudeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4732D373ABABEC339996DF6A /* Debug */,
+				3BA58BDAD09C2A099997CBAE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CD5175B97B3BA49D71609CDB /* Build configuration list for PBXProject "NotchForClaude" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BF06842C763964C02F12E284 /* Debug */,
+				B8E99ED711B45EA93C4598F2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FD5C7C73F60F9F0884AC5C0E /* Build configuration list for PBXNativeTarget "NotchForClaude" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5FCE13F528A64BEFEE2733DB /* Debug */,
+				9A28F5EC6DF47EE163B7E229 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4B4A81F4F3E9B595E45A2843 /* Project object */;
+}
