@@ -12,12 +12,16 @@ struct NotchForClaudeApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private let state = ClaudeState()
     private var panel: NotchPanel?
+    private var watcher: ClaudeWatcher?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // ponytail: no levantar el panel bajo XCTest (el host se lanza para correr los units).
         if NSClassFromString("XCTestCase") != nil { return }
-        panel = NotchPanel()
+        watcher = ClaudeWatcher(state: state)
+        watcher?.start()
+        panel = NotchPanel(state: state)
         panel?.show()
     }
 }

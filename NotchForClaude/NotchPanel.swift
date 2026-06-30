@@ -4,7 +4,7 @@ import SwiftUI
 /// NSPanel flotante, borderless y NO activante: se ve bajo el notch y nunca roba el foco
 /// de la terminal. Hospeda el `NotchView` (SwiftUI) y se auto-dimensiona al contenido.
 final class NotchPanel: NSPanel {
-    init() {
+    init(state: ClaudeState) {
         super.init(
             contentRect: NSRect(x: 0, y: 0, width: 220, height: 40),
             styleMask: [.borderless, .nonactivatingPanel],
@@ -22,7 +22,7 @@ final class NotchPanel: NSPanel {
         isMovable = false
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
 
-        let host = NSHostingView(rootView: NotchView(onSizeChange: { [weak self] size in
+        let host = NSHostingView(rootView: NotchView(state: state, onSizeChange: { [weak self] size in
             self?.fit(to: size)
         }))
         host.autoresizingMask = [.width, .height]
