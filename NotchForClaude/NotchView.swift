@@ -160,10 +160,12 @@ struct NotchView: View {
                         .foregroundStyle(state.activity == .running ? Color.claudeAccent : .white.opacity(0.6))
                     Text(state.activity == .running ? "RUNNING" : "IDLE")
                 }
+                .help(state.activity == .running ? "Claude está procesando algo ahora mismo" : "Claude está inactivo, sin tareas en curso")
                 badge {
                     Image(systemName: "camera.aperture").font(.system(size: 10)).foregroundStyle(.white.opacity(0.5))
                     Text(modelDisplay(state.model))
                 }
+                .help("Modelo de IA usado en la sesión activa")
                 badge {
                     Image(systemName: "circle.slash").font(.system(size: 10)).foregroundStyle(.white.opacity(0.5))
                     ZStack(alignment: .leading) {
@@ -173,6 +175,7 @@ struct NotchView: View {
                     }
                     Text("\(Int((state.contextFraction * 100).rounded()))%")
                 }
+                .help("Porcentaje de la ventana de contexto ya utilizado en esta sesión")
                 Spacer(minLength: 0)
             }
 
