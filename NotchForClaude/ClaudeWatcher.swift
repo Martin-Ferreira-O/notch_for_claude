@@ -78,6 +78,12 @@ func contextWindow(for model: String) -> Int {
     return known[model] ?? 200_000
 }
 
+/// Nombres candidatos del dir de tareas de una sesión, en orden de preferencia.
+/// Claude Code actual usa `session-<primeros-8-del-uuid>`; las sesiones viejas usaban el uuid completo.
+func sessionTasksDirNames(for sessionId: String) -> [String] {
+    ["session-" + sessionId.prefix(8), sessionId]
+}
+
 // MARK: - Watcher (poll de archivos)
 
 /// Lee la sesión Claude Code activa (transcript + tasks) y puebla `ClaudeState`.
@@ -89,8 +95,13 @@ final class ClaudeWatcher {
     private var timer: Timer?
 
     private var startTime: Date?
+    private var currentSessionId: String?
     private var lastTranscript: (URL, Date)?
     private var lastTasks: (URL, Date)?
+
+    /// Sin escrituras al transcript por más de esto = sesión inactiva → notch se vacía.
+    /// ponytail: 5 min; subir/bajar si molesta.
+    private let idleThreshold: TimeInterval = 300
 
     init(state: ClaudeState) {
         self.state = state
@@ -108,14 +119,35 @@ final class ClaudeWatcher {
     }
 
     func poll() {
-        pollHeader()
-        pollTasks()
+        guard let sessionId = pollHeader() else { return }  // nil = sin sesión activa (ya se vació)
+        pollTasks(sessionId: sessionId)
     }
 
-    private func pollHeader() {
+    /// Resuelve la sesión activa (transcript más nuevo entre proyectos, sin subagentes),
+    /// puebla header y devuelve su sessionId. Devuelve nil si no hay sesión o está inactiva.
+    private func pollHeader() -> String? {
         let projects = home.appendingPathComponent("projects")
-        guard let (url, mtime) = newestFile(under: projects, ext: "jsonl") else { return }
+        // Excluye `…/subagents/agent-*.jsonl`: si no, el notch parpadea al transcript del subagente.
+        guard let (url, mtime) = newestFile(under: projects, ext: "jsonl",
+                                            accept: { !$0.path.contains("/subagents/") }) else { return nil }
         let now = Date()
+
+        // Sin escrituras hace rato → sesión inactiva: vaciar y no mostrar tareas.
+        if now.timeIntervalSince(mtime) > idleThreshold {
+            clearSession()
+            currentSessionId = nil
+            return nil
+        }
+
+        let sessionId = url.deletingPathExtension().lastPathComponent
+        if sessionId != currentSessionId {
+            // Cambió la sesión: limpiar números/tareas viejos antes de que llegue su primera
+            // línea `assistant` (que recién mostrará el contexto real, p.ej. 0% al iniciar).
+            currentSessionId = sessionId
+            clearSession()
+            lastTranscript = nil
+            lastTasks = nil
+        }
 
         if lastTranscript?.0 != url || lastTranscript?.1 != mtime {
             lastTranscript = (url, mtime)
@@ -132,14 +164,23 @@ final class ClaudeWatcher {
 
         if let start = startTime { state.runtime = now.timeIntervalSince(start) }
         state.activity = now.timeIntervalSince(mtime) < 3 ? .running : .idle
+        return sessionId
     }
 
-    private func pollTasks() {
+    private func pollTasks(sessionId: String) {
         let root = home.appendingPathComponent("tasks")
-        // El dir con el `*.json` más reciente = sesión activa (los `session-*` vacíos se ignoran solos).
-        guard let (newest, mtime) = newestFile(under: root, ext: "json") else { return }
-        let dir = newest.deletingLastPathComponent()
+        // Sólo el dir de ESTA sesión; si no existe/está vacío, esta sesión no tiene to-do list.
+        guard let dir = sessionTasksDir(root, sessionId),
+              let (_, mtime) = newestFile(under: dir, ext: "json") else {
+            if !state.tasks.isEmpty {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { state.tasks = [] }
+            }
+            lastTasks = nil
+            return
+        }
 
+        // Guard sobre el json más nuevo del dir: capta reescrituras de status in-place
+        // (cambian el mtime del archivo, no el del directorio).
         guard lastTasks?.0 != dir || lastTasks?.1 != mtime else { return }
         lastTasks = (dir, mtime)
 
@@ -156,8 +197,30 @@ final class ClaudeWatcher {
         }
     }
 
-    /// Archivo con la mtime más reciente bajo `root` (recursivo), con extensión `ext`.
-    private func newestFile(under root: URL, ext: String) -> (URL, Date)? {
+    /// Vacía el estado al estado "sin datos" (sesión nueva sin respuestas aún, o sin sesión activa).
+    private func clearSession() {
+        state.model = "—"
+        state.contextUsed = 0
+        state.contextWindow = 200_000
+        state.tokensLeft = 200_000
+        state.runtime = 0
+        startTime = nil
+        if !state.tasks.isEmpty {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { state.tasks = [] }
+        }
+    }
+
+    /// Dir de tareas existente para `sessionId` (formato nuevo `session-xxxx`, fallback uuid completo).
+    private func sessionTasksDir(_ root: URL, _ sessionId: String) -> URL? {
+        let fm = FileManager.default
+        return sessionTasksDirNames(for: sessionId)
+            .map { root.appendingPathComponent($0) }
+            .first { fm.fileExists(atPath: $0.path) }
+    }
+
+    /// Archivo con la mtime más reciente bajo `root` (recursivo), con extensión `ext` y que pase `accept`.
+    private func newestFile(under root: URL, ext: String,
+                            accept: (URL) -> Bool = { _ in true }) -> (URL, Date)? {
         let fm = FileManager.default
         guard let en = fm.enumerator(
             at: root,
@@ -166,7 +229,7 @@ final class ClaudeWatcher {
         ) else { return nil }
 
         var best: (URL, Date)?
-        for case let url as URL in en where url.pathExtension == ext {
+        for case let url as URL in en where url.pathExtension == ext && accept(url) {
             let m = (try? url.resourceValues(forKeys: [.contentModificationDateKey])
                 .contentModificationDate) ?? .distantPast
             if best == nil || m > best!.1 { best = (url, m) }

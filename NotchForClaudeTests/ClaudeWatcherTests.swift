@@ -52,6 +52,13 @@ final class ClaudeWatcherTests: XCTestCase {
         XCTAssertNil(Tasks.parse(data))
     }
 
+    func testSessionTasksDirNames() {
+        // El transcript se llama <sessionId>.jsonl y sus tareas viven en session-<primeros8>/
+        // (verificado: session-67644b0c ↔ 67644b0c-….jsonl), con fallback al uuid completo (formato viejo).
+        let id = "5f9b3245-4c1e-442c-9b69-fe960d6188e6"
+        XCTAssertEqual(sessionTasksDirNames(for: id), ["session-5f9b3245", id])
+    }
+
     func testContextWindowDefault() {
         XCTAssertEqual(contextWindow(for: "claude-opus-4-8"), 200_000)
         XCTAssertEqual(contextWindow(for: "modelo-desconocido"), 200_000)
