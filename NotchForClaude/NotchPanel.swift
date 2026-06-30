@@ -22,8 +22,10 @@ final class NotchPanel: NSPanel {
         isMovable = false
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
 
-        let host = NSHostingView(rootView: NotchView())
-        host.sizingOptions = [.preferredContentSize]
+        let host = NSHostingView(rootView: NotchView(onSizeChange: { [weak self] size in
+            self?.fit(to: size)
+        }))
+        host.autoresizingMask = [.width, .height]
         contentView = host
 
         NotificationCenter.default.addObserver(
@@ -39,23 +41,28 @@ final class NotchPanel: NSPanel {
     override var canBecomeMain: Bool { false }
 
     func show() {
-        reposition()
+        fit(to: frame.size)
         orderFrontRegardless()
     }
 
-    /// Centra horizontalmente y pega el borde superior del panel justo bajo el notch
-    /// (o bajo la menu bar si la pantalla no tiene notch).
+    /// Reposiciona conservando el tamaño actual (cambio de pantallas/notch).
     @objc func reposition() {
-        guard let screen = NSScreen.main else { return }
+        fit(to: frame.size)
+    }
+
+    /// Redimensiona el panel al contenido SwiftUI y lo re-centra bajo el notch.
+    /// La animación vive en el spring de SwiftUI; la ventana sólo sigue el tamaño
+    /// reportado en cada tick (instantáneo), así no compiten dos animaciones.
+    func fit(to size: CGSize) {
+        guard size.width > 0, size.height > 0, let screen = NSScreen.main else { return }
         let full = screen.frame
-        // Con notch, `safeAreaInsets.top` ≈ alto de la menubar/notch; sin notch es 0,
-        // así que caemos al hueco entre frame y visibleFrame (la menu bar).
+        // Con notch, `safeAreaInsets.top` ≈ alto del notch; sin notch caemos al hueco
+        // entre frame y visibleFrame (la menu bar).
         let topInset = screen.safeAreaInsets.top > 0
             ? screen.safeAreaInsets.top
             : (full.maxY - screen.visibleFrame.maxY)
-        let size = frame.size
         let x = full.midX - size.width / 2
         let y = full.maxY - topInset - size.height
-        setFrameOrigin(NSPoint(x: x, y: y))
+        setFrame(NSRect(x: x, y: y, width: size.width, height: size.height), display: true)
     }
 }

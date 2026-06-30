@@ -2,21 +2,102 @@ import SwiftUI
 
 struct NotchView: View {
     var state: ClaudeState = .mock
+    /// El panel usa esto para auto-redimensionarse y re-centrarse bajo el notch.
+    var onSizeChange: (CGSize) -> Void = { _ in }
+
+    @State private var expanded = false
+    @State private var collapseWork: DispatchWorkItem?
+    @Namespace private var ns
 
     var body: some View {
-        ExpandedView(state: state)
-            .frame(width: 340)
+        content
             .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: expanded ? 18 : 14, style: .continuous)
                     .fill(.ultraThinMaterial)
             )
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .padding(8)
+            .clipShape(RoundedRectangle(cornerRadius: expanded ? 18 : 14, style: .continuous))
+            .fixedSize()
+            .padding(10)               // aire para la sombra del panel
+            .background(sizeReader)
+            .onPreferenceChange(SizeKey.self) { onSizeChange($0) }
+            .onHover(perform: hover)
+            .onTapGesture { setExpanded(!expanded) }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if expanded {
+            ExpandedView(state: state, ns: ns).frame(width: 340)
+        } else {
+            PillView(state: state, ns: ns)
+        }
+    }
+
+    private var sizeReader: some View {
+        GeometryReader { proxy in
+            Color.clear.preference(key: SizeKey.self, value: proxy.size)
+        }
+    }
+
+    private func hover(_ inside: Bool) {
+        collapseWork?.cancel()
+        if inside {
+            setExpanded(true)
+        } else {
+            // ponytail: colapso con delay vía asyncAfter, no un framework de gestos.
+            let work = DispatchWorkItem { setExpanded(false) }
+            collapseWork = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: work)
+        }
+    }
+
+    private func setExpanded(_ value: Bool) {
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
+            expanded = value
+        }
+    }
+}
+
+private struct SizeKey: PreferenceKey {
+    static var defaultValue: CGSize = .zero
+    static func reduce(value: inout CGSize, nextValue: () -> CGSize) { value = nextValue() }
+}
+
+private struct PillView: View {
+    var state: ClaudeState
+    var ns: Namespace.ID
+
+    var body: some View {
+        HStack(spacing: 7) {
+            StatusDot(running: state.activity == .running)
+                .matchedGeometryEffect(id: "dot", in: ns)
+            Text("Claude Code")
+                .font(.subheadline.weight(.semibold))
+                .matchedGeometryEffect(id: "title", in: ns)
+            if let task = state.currentTask {
+                Text(task.subject)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 7)
+    }
+}
+
+private struct StatusDot: View {
+    var running: Bool
+    var body: some View {
+        Circle()
+            .fill(running ? Color.green : Color.secondary)
+            .frame(width: 8, height: 8)
     }
 }
 
 private struct ExpandedView: View {
     var state: ClaudeState
+    var ns: Namespace.ID
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -32,11 +113,12 @@ private struct ExpandedView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(state.activity == .running ? Color.green : Color.secondary)
-                    .frame(width: 7, height: 7)
-                Text("Claude Code").font(.headline)
+            HStack(spacing: 7) {
+                StatusDot(running: state.activity == .running)
+                    .matchedGeometryEffect(id: "dot", in: ns)
+                Text("Claude Code")
+                    .font(.headline)
+                    .matchedGeometryEffect(id: "title", in: ns)
                 Spacer()
                 Text(formatRuntime(state.runtime))
                     .font(.system(.caption, design: .monospaced))
@@ -54,8 +136,7 @@ private struct ExpandedView: View {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(.quaternary)
-                    Capsule()
-                        .fill(.blue)
+                    Capsule().fill(.blue)
                         .frame(width: geo.size.width * state.contextFraction)
                 }
             }
@@ -68,8 +149,7 @@ private struct ExpandedView: View {
 
     private var progressBar: some View {
         HStack(spacing: 8) {
-            ProgressView(value: state.progress)
-                .tint(.green)
+            ProgressView(value: state.progress).tint(.green)
             Text("\(state.completed)/\(state.total)")
                 .font(.system(.caption2, design: .monospaced))
                 .foregroundStyle(.secondary)
@@ -95,14 +175,13 @@ private struct ExpandedView: View {
                     }
                     Spacer(minLength: 0)
                 }
+                .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
     }
 }
 
 func formatTokens(_ n: Int) -> String {
-    if n >= 1000 {
-        return String(format: "%.0fk", Double(n) / 1000)
-    }
+    if n >= 1000 { return String(format: "%.0fk", Double(n) / 1000) }
     return "\(n)"
 }
