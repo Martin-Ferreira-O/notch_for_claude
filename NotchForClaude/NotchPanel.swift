@@ -25,6 +25,13 @@ final class NotchPanel: NSPanel {
         let host = NSHostingView(rootView: NotchView())
         host.sizingOptions = [.preferredContentSize]
         contentView = host
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(reposition),
+            name: NSApplication.didChangeScreenParametersNotification,
+            object: nil
+        )
     }
 
     // Un panel borderless por defecto no puede ser key; lo permitimos sólo si hace falta.
@@ -32,6 +39,23 @@ final class NotchPanel: NSPanel {
     override var canBecomeMain: Bool { false }
 
     func show() {
+        reposition()
         orderFrontRegardless()
+    }
+
+    /// Centra horizontalmente y pega el borde superior del panel justo bajo el notch
+    /// (o bajo la menu bar si la pantalla no tiene notch).
+    @objc func reposition() {
+        guard let screen = NSScreen.main else { return }
+        let full = screen.frame
+        // Con notch, `safeAreaInsets.top` ≈ alto de la menubar/notch; sin notch es 0,
+        // así que caemos al hueco entre frame y visibleFrame (la menu bar).
+        let topInset = screen.safeAreaInsets.top > 0
+            ? screen.safeAreaInsets.top
+            : (full.maxY - screen.visibleFrame.maxY)
+        let size = frame.size
+        let x = full.midX - size.width / 2
+        let y = full.maxY - topInset - size.height
+        setFrameOrigin(NSPoint(x: x, y: y))
     }
 }
