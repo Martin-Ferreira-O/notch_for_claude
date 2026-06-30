@@ -11,6 +11,7 @@
 		668A26635D56D65DC1F255AD /* NotchForClaudeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16BCCC0885123CBEC00F2C83 /* NotchForClaudeApp.swift */; };
 		D6FE694A03DC506DC447EA75 /* NotchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B57B0245D5C2423FD9E46E /* NotchView.swift */; };
 		EF1977752DD7434CA495908D /* ClaudeWatcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEB58546094910EB12B4E879 /* ClaudeWatcherTests.swift */; };
+		F563549C844A81CB816EC8B4 /* ClaudeState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FE375DEB9E14A9C8DBE0710 /* ClaudeState.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -28,6 +29,7 @@
 		16BCCC0885123CBEC00F2C83 /* NotchForClaudeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchForClaudeApp.swift; sourceTree = "<group>"; };
 		396AF86AAFA2634376AC66F0 /* NotchForClaudeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NotchForClaudeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		43760595054A2656F1280884 /* NotchForClaude.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NotchForClaude.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5FE375DEB9E14A9C8DBE0710 /* ClaudeState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeState.swift; sourceTree = "<group>"; };
 		A49ECC7260162D65C0582BA7 /* NotchPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchPanel.swift; sourceTree = "<group>"; };
 		B425C891CDA121856BE44B58 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		FEB58546094910EB12B4E879 /* ClaudeWatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeWatcherTests.swift; sourceTree = "<group>"; };
@@ -54,6 +56,7 @@
 		ADDE8254171D317224D43D6A /* NotchForClaude */ = {
 			isa = PBXGroup;
 			children = (
+				5FE375DEB9E14A9C8DBE0710 /* ClaudeState.swift */,
 				B425C891CDA121856BE44B58 /* Info.plist */,
 				16BCCC0885123CBEC00F2C83 /* NotchForClaudeApp.swift */,
 				A49ECC7260162D65C0582BA7 /* NotchPanel.swift */,
@@ -145,6 +148,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F563549C844A81CB816EC8B4 /* ClaudeState.swift in Sources */,
 				668A26635D56D65DC1F255AD /* NotchForClaudeApp.swift in Sources */,
 				073752CF45B6944CE743F357 /* NotchPanel.swift in Sources */,
 				D6FE694A03DC506DC447EA75 /* NotchView.swift in Sources */,
