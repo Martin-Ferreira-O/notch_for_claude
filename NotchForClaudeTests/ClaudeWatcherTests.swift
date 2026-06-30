@@ -31,6 +31,12 @@ final class ClaudeWatcherTests: XCTestCase {
         XCTAssertEqual(Transcript.parse(withTail)?.model, "claude-opus-4-8")
     }
 
+    func testTranscriptParsesWholeSecondTimestamp() {
+        // Timestamp sin fracción de segundo: runtime no debe quedarse en 0.
+        let line = #"{"type":"assistant","timestamp":"2026-06-30T01:28:00Z","message":{"model":"claude-opus-4-8","usage":{"input_tokens":1,"cache_creation_input_tokens":0,"cache_read_input_tokens":0}}}"#
+        XCTAssertNotNil(Transcript.parse(line)?.startTime)
+    }
+
     func testTaskParseMapsStatus() {
         let data = #"{"id":"2","subject":"Configurar base de datos","activeForm":"Configurando Postgres","status":"in_progress","blocks":[],"blockedBy":[]}"#.data(using: .utf8)!
         let t = Tasks.parse(data)

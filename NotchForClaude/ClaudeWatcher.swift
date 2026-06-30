@@ -10,11 +10,18 @@ enum Transcript {
         let startTime: Date?
     }
 
-    private static let iso: ISO8601DateFormatter = {
+    private static let isoFrac: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return f
     }()
+    private static let isoPlain = ISO8601DateFormatter()
+
+    /// Los timestamps reales traen fracción de segundo, pero un timestamp a segundo
+    /// entero también debe parsear (si no, runtime se quedaría en 0).
+    static func date(from s: String) -> Date? {
+        isoFrac.date(from: s) ?? isoPlain.date(from: s)
+    }
 
     /// Última línea `assistant` → modelo + contexto usado; primer `timestamp` → inicio de sesión.
     /// `contextUsed = input + cache_creation + cache_read` (lo que ocupa la ventana de contexto).
@@ -24,7 +31,7 @@ enum Transcript {
         var start: Date?
         for line in lines {
             guard let obj = object(line), let ts = obj["timestamp"] as? String,
-                  let date = iso.date(from: ts) else { continue }
+                  let date = date(from: ts) else { continue }
             start = date
             break
         }
