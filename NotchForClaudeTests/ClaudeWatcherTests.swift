@@ -77,6 +77,6 @@ final class ClaudeWatcherTests: XCTestCase {
     func testRuntimeFormat() {
         XCTAssertEqual(formatRuntime(372), "6:12")     // m:ss
         XCTAssertEqual(formatRuntime(3_725), "1:02")   // h:mm
-        XCTAssertEqual(formatTokens(156_547), "157k")
+        XCTAssertEqual(formatTokens(156_547), "156.5k")  // 1A: una decimal
     }
 }
